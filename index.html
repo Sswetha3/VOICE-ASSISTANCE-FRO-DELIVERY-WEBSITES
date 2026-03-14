@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>AI-VAOM · Voice Order Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/styles.css"/>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo"><div class="logo-dot"></div>AI-VAOM</div>
+  <div class="nav-links">
+    <button class="nav-btn active" id="btn-home"   onclick="showPage('home')">🎙 Voice Order</button>
+    <button class="nav-btn"        id="btn-orders" onclick="showPage('orders')">📦 My Orders <span id="order-count"></span></button>
+  </div>
+</nav>
+
+<!-- Processing overlay -->
+<div class="processing-overlay" id="processing-overlay">
+  <div class="processing-spinner"></div>
+  <div class="processing-steps">
+    <div class="p-step" id="step1"><div class="p-step-dot"></div>Finding item…</div>
+    <div class="p-step" id="step2"><div class="p-step-dot"></div>Connecting…</div>
+    <div class="p-step" id="step3"><div class="p-step-dot"></div>Verifying stock…</div>
+    <div class="p-step" id="step4"><div class="p-step-dot"></div>Placing order…</div>
+    <div class="p-step" id="step5"><div class="p-step-dot"></div>Generating slip…</div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══ HOME PAGE ══ -->
+<div class="page active" id="page-home">
+  <div class="home-content">
+
+    <div class="hero-badge"><div class="blink"></div>Real platform data · Voice Activated</div>
+    <h1>Order anything with<br><span>your voice</span></h1>
+    <p class="hero-sub">Speak naturally. Tell us what you want, review the draft slip, edit anything — then confirm.</p>
+
+    <!-- Orb -->
+    <div class="orb-container" onclick="toggleListening()">
+      <div class="orb-ring"></div><div class="orb-ring"></div><div class="orb-ring"></div>
+      <div class="orb-core" id="orb-core"><span class="mic-icon" id="mic-icon">🎙️</span></div>
+    </div>
+    <div class="voice-waves" id="voice-waves">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+    <p class="orb-status" id="orb-status">Tap to speak your order</p>
+
+    <!-- Transcript -->
+    <div class="transcript-box" id="transcript-box">Your spoken words will appear here…</div>
+
+    <!-- Text input -->
+    <div class="manual-input-row">
+      <input type="text" class="manual-input" id="manual-input"
+        placeholder='Try: "10 pairs Nike shoes size 9 black" or "modify order of shoes"'/>
+      <button class="manual-submit" onclick="processManualInput()">Send ↗</button>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="suggestions">
+      <div class="suggestion-chip" onclick="simulateOrder('I want 2 masala dosa from Swiggy')">🥞 2 Masala Dosa</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Order 10 pairs Nike running shoes size 9 black from Myntra')">👟 10× Nike Shoes</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Buy boAt earphones from Amazon')">🎧 boAt Earphones</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Order 3 Amul milk from Blinkit')">🥛 3× Amul Milk</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Buy Dolo 650 from 1mg')">💊 Dolo 650</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Order Atomic Habits book from Amazon')">📚 Atomic Habits</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Modify order of shoes')">✏️ Modify Order</div>
+      <div class="suggestion-chip" onclick="simulateOrder('Cancel my last order')">🗑️ Cancel Order</div>
+    </div>
+
+    <!-- AI response -->
+    <div class="ai-response-area" id="ai-response-area">
+      <div class="ai-bubble">
+        <div class="ai-label">AI Response</div>
+        <div id="ai-response-text"></div>
+      </div>
+    </div>
+
+    <!-- DRAFT SLIP (editable, before confirm) -->
+    <div id="draft-slip-area" style="width:100%;max-width:600px;display:none;margin-top:12px"></div>
+
+    <!-- CONFIRMED SLIP (read-only, after placing) -->
+    <div class="order-slip" id="confirmed-slip" style="display:none;width:100%;max-width:600px;margin-top:12px"></div>
+
+    <!-- Platform row -->
+    <div class="platform-badges" style="margin-top:20px">
+      <span class="platform-badge">🟠 Swiggy</span>
+      <span class="platform-badge">🔴 Zomato</span>
+      <span class="platform-badge">🔵 Dominos</span>
+      <span class="platform-badge">🟡 Amazon</span>
+      <span class="platform-badge">🔷 Flipkart</span>
+      <span class="platform-badge">🩷 Myntra</span>
+      <span class="platform-badge">🟡 Blinkit</span>
+      <span class="platform-badge">🟣 Zepto</span>
+      <span class="platform-badge">💊 1mg</span>
+      <span class="platform-badge">🌸 Nykaa</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MY ORDERS PAGE ══ -->
+<div class="page" id="page-orders">
+  <div class="orders-content">
+    <div class="page-header">
+      <h2>My Orders</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterOrders('all',this)">All</button>
+        <button class="filter-tab" onclick="filterOrders('active',this)">Active</button>
+        <button class="filter-tab" onclick="filterOrders('delivered',this)">Delivered</button>
+      </div>
+    </div>
+    <div class="orders-list" id="orders-list"></div>
+    <div class="empty-state" id="empty-state" style="display:none">
+      <div class="empty-icon">📦</div>
+      <p>No orders yet.<br>Use the Voice Order tab to place your first order!</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/metadata.js"></script>
+<script src="js/nlp.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
